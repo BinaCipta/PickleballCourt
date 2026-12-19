@@ -34,12 +34,25 @@ function p(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function d(k){try{localStorage.removeItem(k)}catch(e){}}
 function $(i){return document.getElementById(i)}
 function say(t){var e=$('msg');if(e)e.textContent=t}
-function fail(t){var r=$('ring'),e=$('err');if(r)r.style.display='none';say('');if(e){e.style.display='block';e.innerHTML='<b>Aplikasi belum bisa dimuat</b><br>'+t+'<button onclick="location.reload()">Coba lagi</button>'}}
+function fail(t,kode){var r=$('ring'),e=$('err');if(r)r.style.display='none';say('');if(e){e.style.display='block';e.innerHTML='<b>Aplikasi belum bisa dimuat</b><br>'+t+(kode?'<div style="margin-top:8px;font-size:11px;color:#64748b">Kode: '+String(kode).replace(/[<>&]/g,'')+'</div>':'')+'<button onclick="location.reload()">Coba lagi</button>'}}
+function alasan(e){
+  var m=String(e&&e.message||e||'');
+  if(m==='SERVER_BUKAN_JSON')return 'Server menjawab dengan halaman biasa, bukan data. Penyebab umum: <b>kode terbaru belum di-deploy</b> (Deploy → Kelola deployment → ✏️ → Versi baru → Deploy), <b>izin belum disetujui</b> (jalankan fungsi <b>setup</b> di Apps Script lalu setujui izin), atau akses deployment bukan <b>Siapa saja</b>.';
+  if(/Fungsi tidak dikenal/.test(m))return 'Kode di Apps Script belum versi terbaru. Tempel <b>Code.gs</b> terbaru lalu <b>Deploy → Kelola deployment → ✏️ → Versi baru → Deploy</b>.';
+  if(m.indexOf('GALAT_SERVER')===0)return 'Server menjawab dengan kesalahan: '+m.replace('GALAT_SERVER:','').trim();
+  if(m==='WAKTU_HABIS')return 'Server terlalu lama menjawab. Coba lagi beberapa saat.';
+  return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda. Jika masalah berlanjut, alamat server mungkin berubah: pengelola perlu memperbarui <b>config.json</b>.';
+}
 function post(url,fn,args){
   var c=typeof AbortController!=='undefined'?new AbortController():null,t=c?setTimeout(function(){c.abort()},30000):0;
   return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args||[]}),redirect:'follow',signal:c?c.signal:undefined})
-    .then(function(r){return r.json()})
-    .then(function(j){if(t)clearTimeout(t);if(!j.ok)throw new Error(j.error||'gagal');return j.data},function(e){if(t)clearTimeout(t);throw e});
+    .then(function(r){return r.text()})
+    .then(function(tx){
+      if(t)clearTimeout(t);var j;
+      try{j=JSON.parse(tx)}catch(x){throw new Error('SERVER_BUKAN_JSON')}
+      if(!j.ok)throw new Error('GALAT_SERVER: '+(j.error||''));
+      return j.data;
+    },function(e){if(t)clearTimeout(t);throw new Error(e&&e.name==='AbortError'?'WAKTU_HABIS':'JARINGAN: '+(e&&e.message||''))});
 }
 function loadCfg(){
   return fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
@@ -82,7 +95,7 @@ async function main(){
     p(KUI,JSON.stringify({v:r2.data.versi,html:r2.data.html}));
     render(r2.data.html,r2.u);
   }catch(e){
-    fail('Tidak dapat terhubung ke server. Periksa koneksi internet Anda. Jika masalah berlanjut, alamat server mungkin berubah: pengelola perlu memperbarui <b>config.json</b>.');
+    fail(alasan(e),String(e&&e.message||e).slice(0,120));
   }
 }
 main();
