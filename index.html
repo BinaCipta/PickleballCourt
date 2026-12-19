@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BCC Sport</title>
+<meta name="theme-color" content="#0f2a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BCC Sport">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html,body{margin:0;min-height:100%;background:#0f2a4d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff}
+#sp{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;box-sizing:border-box}
+#sp img{width:180px;max-width:60vw}
+.ring{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#c8e86a;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#msg{font-size:14px;color:#bfdbfe;max-width:320px;line-height:1.5}
+#err{display:none;background:#fff;color:#1e293b;border-radius:16px;padding:18px;max-width:340px;font-size:14px;line-height:1.55;text-align:left}
+#err b{color:#0f2a4d}
+#err button{background:#c8e86a;color:#0f2a4d;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;margin-top:12px;width:100%;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="sp"><img alt="BCC Sport" src="data:image/png;base64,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"><div class="ring" id="ring"></div><div id="msg">Memuat aplikasi…</div><div id="err"></div></div>
+<script>
+/* BCC Sport — halaman pemuat. Tampilan & fitur diambil dari Apps Script (selalu versi terbaru),
+   alamat server dibaca dari config.json. Link situs ini tidak perlu diganti saat kode atau alamat server berubah. */
+(function(){
+'use strict';
+var KUI='bcc_ui_v2',KAPI='bcc_api_last',OK=/^https:\/\/script\.google\.com\/(a\/[A-Za-z0-9._-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function p(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function d(k){try{localStorage.removeItem(k)}catch(e){}}
+function $(i){return document.getElementById(i)}
+function say(t){var e=$('msg');if(e)e.textContent=t}
+function fail(t){var r=$('ring'),e=$('err');if(r)r.style.display='none';say('');if(e){e.style.display='block';e.innerHTML='<b>Aplikasi belum bisa dimuat</b><br>'+t+'<button onclick="location.reload()">Coba lagi</button>'}}
+function post(url,fn,args){
+  var c=typeof AbortController!=='undefined'?new AbortController():null,t=c?setTimeout(function(){c.abort()},30000):0;
+  return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args||[]}),redirect:'follow',signal:c?c.signal:undefined})
+    .then(function(r){return r.json()})
+    .then(function(j){if(t)clearTimeout(t);if(!j.ok)throw new Error(j.error||'gagal');return j.data},function(e){if(t)clearTimeout(t);throw e});
+}
+function loadCfg(){
+  return fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+    .then(function(j){return (j.api||[]).filter(function(u){return OK.test(u)})},function(){return []});
+}
+async function firstWorking(apis,fn,args){
+  var last;for(var i=0;i<apis.length;i++){try{return{u:apis[i],data:await post(apis[i],fn,args)}}catch(e){last=e}}
+  throw last||new Error('tidak ada alamat server');
+}
+function render(html,api){
+  p(KAPI,api);html=html.split('__API_URL__').join(api);
+  document.open();document.write(html);document.close();
+}
+function banner(msg){
+  try{
+    var b=document.createElement('div');
+    b.setAttribute('style','position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;background:#0f2a4d;color:#fff;border-radius:14px;padding:12px 14px;font:600 13px system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3)');
+    b.innerHTML='<span>'+msg+'</span><button style="background:#c8e86a;color:#0f2a4d;border:0;border-radius:10px;padding:8px 12px;font-weight:700" onclick="location.reload()">Muat ulang</button>';
+    document.body.appendChild(b);
+  }catch(e){}
+}
+async function main(){
+  if(/[?&]reset\b/.test(location.search)){d(KUI);d(KAPI);location.replace(location.pathname);return}
+  var apis=await loadCfg(),last=g(KAPI);
+  if(last&&OK.test(last)&&apis.indexOf(last)<0)apis.push(last);
+  if(!apis.length){fail('Alamat server belum diatur. Periksa berkas <b>config.json</b> di hosting.');return}
+  var c=null;try{c=JSON.parse(g(KUI)||'null')}catch(e){}
+  if(c&&c.html){ /* tampilkan versi tersimpan seketika, lalu cek pembaruan di latar belakang */
+    render(c.html,apis[0]);
+    try{
+      var r=await firstWorking(apis,'ambilTampilan',[c.v]);
+      if(r.data&&r.data.html){p(KUI,JSON.stringify({v:r.data.versi,html:r.data.html}));banner('Pembaruan aplikasi tersedia.')}
+      else if(r.u!==apis[0]){p(KAPI,r.u);banner('Alamat server diperbarui.')}
+    }catch(e){}
+    return;
+  }
+  say('Mengunduh tampilan…');
+  try{
+    var r2=await firstWorking(apis,'ambilTampilan',['']);
+    p(KUI,JSON.stringify({v:r2.data.versi,html:r2.data.html}));
+    render(r2.data.html,r2.u);
+  }catch(e){
+    fail('Tidak dapat terhubung ke server. Periksa koneksi internet Anda. Jika masalah berlanjut, alamat server mungkin berubah: pengelola perlu memperbarui <b>config.json</b>.');
+  }
+}
+main();
+})();
+</script>
+</body>
+</html>
